@@ -1,0 +1,4 @@
+com\commons\observability\autoconfig\WebLoggingAutoConfiguration.class
+com\commons\observability\autoconfig\WebLoggingAutoConfiguration$FeignCidConfig.class
+com\commons\observability\web\CorrelationAndAccessLogFilter.class
+com\commons\observability\http\CidFeignInterceptor.class

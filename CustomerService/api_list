@@ -1,0 +1,9 @@
+POST /api/v1/customers
+GET /api/v1/customers/{externalid}
+GET /api/v1/customers/exists?email=
+GET /api/v1/customers/{externalid}/exist
+PATCH /api/v1/customers/{id}
+PATCH /api/v1/customers/{id}/kyc-status
+DELETE /api/v1/customers/{customer_id}/orders/{order_id}
+
+GET /api/v1/customers/health
