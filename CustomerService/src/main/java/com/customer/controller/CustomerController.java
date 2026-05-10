@@ -3,6 +3,7 @@ package com.customer.controller;
 import com.customer.dto.*;
 import com.customer.service.CustomerService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/customers")
 public class CustomerController {
@@ -25,6 +27,7 @@ public class CustomerController {
 
     @PostMapping("/")
     public ResponseEntity<CustomerCreatedResponse> createCustomer(@Valid @RequestBody CustomerRequest request) {
+        log.info("CustomerController - createCustomer: {}",request.getFirstName());
         CustomerCreatedResponse body = customerService.create(request);
         URI location = URI.create("/api/v1/customers/" + body.getExternalId());
         return ResponseEntity.created(location).body(body);
@@ -33,6 +36,7 @@ public class CustomerController {
     @GetMapping("/{externalId}")
     @PreAuthorize("hasAuthority('SCOPE_fdx:customers.read')")
     public ResponseEntity<CustomerResponse> getCustomerByExternalId(@PathVariable String externalId){
+        log.info("CustomerController - getCustomerByExternalId: {}",externalId);
        CustomerResponse response =  customerService.getByExternalId(externalId);
         return ResponseEntity.ok()
                 .eTag("\"" + response.getVersion() + "\"")  // RFC: ETag is a quoted string
@@ -42,6 +46,7 @@ public class CustomerController {
     @GetMapping("/{externalId}/exists")
     @PreAuthorize("hasAuthority('SCOPE_fdx:customers.read')")
     public ResponseEntity<Boolean> checkCustomerExists(@PathVariable String externalId){
+        log.info("CustomerController - checkCustomerExists: {}",externalId);
         boolean exists = customerService.exists(externalId);
         URI location = URI.create("/api/v1/customers/" + externalId);
         return ResponseEntity.created(location).body(exists);
@@ -72,7 +77,7 @@ public class CustomerController {
             @PathVariable String id,
             @RequestHeader(name = "If-Match", required = false) String ifMatch,
             @RequestBody UpdateCustomerRequest request) {
-
+        log.info("CustomerController - updateCustomer: {}",request.getFirstName());
         Integer expected = parseIfMatch(ifMatch);
         Integer newVersion = customerService.updateCustomer(id, request, expected);
 
@@ -85,6 +90,7 @@ public class CustomerController {
     @GetMapping("/customers/exists")
     @PreAuthorize("hasAuthority('SCOPE_fdx:customers.read')")
     public ResponseEntity<Boolean> existsByEmail(@RequestParam String email) {
+        log.info("CustomerController - existsByEmail: {}",email);
         //return ResponseEntity.ok(service.existsByEmail(email));
         return ResponseEntity.ok(customerService.existsByEmail(email));
 

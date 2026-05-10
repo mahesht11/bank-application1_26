@@ -11,9 +11,11 @@ import com.customer.model.KycStatus;
 import com.customer.repository.CustomerRepository;
 import com.customer.util.Fingerprints;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CustomerService {
@@ -23,6 +25,7 @@ public class CustomerService {
 
     public CustomerCreatedResponse create(CustomerRequest request) {
 
+        log.info("CustomerService - Creating customer with email: {}", request.getEmail());
         String externalId = request.getExternalId();
         String fp = Fingerprints.customerCreate(request.getFirstName(), request.getLastName(), request.getEmail(), request.getPhone(), request.getAddress());
         Optional<Customer> existingCustomer = repository.findByExternalId(externalId);
@@ -49,24 +52,30 @@ public class CustomerService {
     }
 
     public CustomerResponse getByExternalId(String externalId){
+        log.info("CustomerService - getByExternalId(): {}", externalId);
      Customer customer = repository.findByExternalId(externalId).orElseThrow(() -> new ResourceNotFoundException("Customer with externalId"));
      return mapper.toResponse(customer);
     }
 
     public boolean exists(String externalId){
+
         return repository.findByExternalId(externalId).isPresent();
     }
 
     public boolean existsByEmail(String email){
+
         return repository.existsByEmail(email);
     }
 
     public CustomerResponse getById(Long id){
+        log.info("CustomerService - getById(): {}", id);
         return repository.findById(id)
                 .map(mapper::toResponse).orElseThrow(() -> new ResourceNotFoundException(("Customer with id: "+id+" not found")));
     }
 
     public Integer updateCustomer(String id, UpdateCustomerRequest request, Integer expected){
+
+        log.info("CustemerService - updateCustomer() : {}", request.getEmail());
        Customer c =  repository.findByExternalId(id).orElseThrow(() -> new CustomerNotFoundException("Customer with exeernalId "+id+" not found"));
        if(expected == null){
            throw new RuntimeException("If-Match header is required");
@@ -80,6 +89,7 @@ public class CustomerService {
     }
 
     public Integer updateKycStatus(String id, String kycStatus){
+        log.info("CustomerService - updateKycStatus(): {}", kycStatus);
         Customer c = repository.findByExternalId(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with externalId: " + id));
 
